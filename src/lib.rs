@@ -33,6 +33,18 @@ pub fn compile_typst_with_resolvers(
         sources.push((name, content));
     }
 
+    let mut asset_typ_sources = Vec::new();
+    for &(name, bytes) in binary_assets {
+        if name.ends_with(".typ") {
+            if let Ok(s) = std::str::from_utf8(bytes) {
+                asset_typ_sources.push((name, s));
+            }
+        }
+    }
+    for (name, s) in &asset_typ_sources {
+        sources.push((*name, *s));
+    }
+
     let mut assets = vec![];
     for &(name, bytes) in binary_assets {
         assets.push((name, bytes));
@@ -70,5 +82,22 @@ mod tests {
             "Output does not start with PDF header"
         );
         assert!(pdf.len() > 100, "PDF output is too small");
+    }
+
+    #[test]
+    fn test_compile_typst_with_imported_typ_asset() {
+        let imported = "#let hello() = [Hello from imported]";
+        let main = "#import \"imported.typ\": hello\n#hello()";
+        let res = super::compile_typst_to_pdf_with_assets(
+            main,
+            vec![("imported.typ", imported.as_bytes())],
+        );
+        assert!(
+            res.is_ok(),
+            "Compilation with imported .typ asset failed: {:?}",
+            res.err()
+        );
+        let pdf = res.unwrap();
+        assert!(pdf.starts_with(b"%PDF-"));
     }
 }

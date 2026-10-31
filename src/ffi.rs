@@ -4,17 +4,24 @@ use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 use std::ptr;
 
-/// Compiles Typst source text to PDF bytes via C-ABI.
-///
-/// Returns `0` on success, populating `out_pdf_data` and `out_pdf_len`.
-/// Returns `-1` on error, populating `out_error` if non-null.
+/// Virtual binary or source asset passed across C-ABI.
+#[repr(C)]
+pub struct JoajuPdfAsset {
+    pub name: *const c_char,
+    pub data: *const u8,
+    pub len: usize,
+}
+
+/// Compiles Typst source text with optional virtual assets to PDF bytes via C-ABI.
 ///
 /// # Safety
 /// The caller must free non-null `out_pdf_data` via [`joaju_pdf_free_bytes`] and
 /// non-null `out_error` via [`joaju_pdf_free_string`].
 #[no_mangle]
-pub unsafe extern "C" fn joaju_pdf_compile_typst_to_pdf(
+pub unsafe extern "C" fn joaju_pdf_compile_with_assets(
     typst_code: *const c_char,
+    assets_ptr: *const JoajuPdfAsset,
+    assets_len: usize,
     out_pdf_data: *mut *mut u8,
     out_pdf_len: *mut usize,
     out_error: *mut *mut c_char,
@@ -50,7 +57,20 @@ pub unsafe extern "C" fn joaju_pdf_compile_typst_to_pdf(
         }
     };
 
-    match crate::compile_typst_to_pdf(code_str) {
+    let mut parsed_assets = Vec::with_capacity(assets_len);
+    if !assets_ptr.is_null() && assets_len > 0 {
+        let raw_slice = std::slice::from_raw_parts(assets_ptr, assets_len);
+        for item in raw_slice {
+            if !item.name.is_null() && !item.data.is_null() {
+                if let Ok(name_str) = CStr::from_ptr(item.name).to_str() {
+                    let bytes = std::slice::from_raw_parts(item.data, item.len);
+                    parsed_assets.push((name_str, bytes));
+                }
+            }
+        }
+    }
+
+    match crate::compile_typst_to_pdf_with_assets(code_str, parsed_assets) {
         Ok(pdf_bytes) => {
             if !out_pdf_len.is_null() {
                 *out_pdf_len = pdf_bytes.len();
@@ -71,6 +91,27 @@ pub unsafe extern "C" fn joaju_pdf_compile_typst_to_pdf(
             -1
         }
     }
+}
+
+/// Compiles standalone Typst source text to PDF bytes via C-ABI.
+///
+/// # Safety
+/// See [`joaju_pdf_compile_with_assets`].
+#[no_mangle]
+pub unsafe extern "C" fn joaju_pdf_compile_typst_to_pdf(
+    typst_code: *const c_char,
+    out_pdf_data: *mut *mut u8,
+    out_pdf_len: *mut usize,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    joaju_pdf_compile_with_assets(
+        typst_code,
+        ptr::null(),
+        0,
+        out_pdf_data,
+        out_pdf_len,
+        out_error,
+    )
 }
 
 /// Compatibility alias matching `joaju_compile_typst_to_pdf`.
