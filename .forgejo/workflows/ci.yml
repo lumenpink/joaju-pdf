@@ -1,0 +1,124 @@
+name: CI, Quality & Release
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check-and-test:
+    name: "Rust — Checks, Tests & Quality Gates"
+    runs-on: ubuntu-latest
+    container:
+      image: gambi.2lp.in/lumen/gost-ci-cross:latest
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: "Configure Cargo Registries"
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN || secrets.GAMBI_2LP_IN_TOKEN || secrets.FORGEJO_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.cargo"
+          printf '[registries.gambi]\nindex = "sparse+https://gambi.2lp.in/api/packages/lumen/cargo/"\n' > "$HOME/.cargo/config.toml"
+          if [ -n "$TOKEN" ]; then
+            RAW_TOKEN="${TOKEN#Bearer }"
+            printf '[registries.gambi]\ntoken = "Bearer %s"\n' "$RAW_TOKEN" > "$HOME/.cargo/credentials.toml"
+          fi
+
+      - name: "Format Check"
+        run: cargo fmt --check
+
+      - name: "Clippy Check (Zero Warnings)"
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: "Run Unit & Integration Tests"
+        run: cargo test
+
+      - name: "CCCP Quality Audit"
+        run: |
+          if command -v cccp >/dev/null 2>&1; then
+            cccp check --strict
+          fi
+
+  publish:
+    name: "Publish Crate & Staticlib Generic Package"
+    runs-on: ubuntu-latest
+    container:
+      image: gambi.2lp.in/lumen/gost-ci-cross:latest
+    needs: [check-and-test]
+    if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v4
+
+      - name: "Configure Gambi Cargo Credentials"
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN || secrets.GAMBI_2LP_IN_TOKEN || secrets.FORGEJO_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.cargo"
+          printf '[registries.gambi]\nindex = "sparse+https://gambi.2lp.in/api/packages/lumen/cargo/"\n' > "$HOME/.cargo/config.toml"
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Nenhum token configurado (REGISTRY_TOKEN / GAMBI_2LP_IN_TOKEN)."
+            exit 1
+          fi
+          RAW_TOKEN="${TOKEN#Bearer }"
+          printf '[registries.gambi]\ntoken = "Bearer %s"\n' "$RAW_TOKEN" > "$HOME/.cargo/credentials.toml"
+
+      - name: "Publish Crate to Gambi Registry"
+        run: |
+          VERSION=$(head -n 1 VERSION | cut -d'+' -f1 | tr -d ' \r\n')
+          echo "-> Publicando joaju-pdf no registry gambi..."
+          PUBLISH_OUT=$(cargo publish --registry gambi --allow-dirty 2>&1) || {
+            STATUS=$?
+            if echo "$PUBLISH_OUT" | grep -q "already exists"; then
+              echo "::notice::Crate joaju-pdf@${VERSION} ja consta publicada no registry canônico."
+            else
+              echo "$PUBLISH_OUT" >&2
+              echo "::error::Falha critica na publicacao da crate no registry!"
+              exit $STATUS
+            fi
+          }
+
+      - name: "Build Multiarch Staticlibs & Publish to Generic Packages"
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN || secrets.GAMBI_2LP_IN_TOKEN || secrets.FORGEJO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Token canônico ausente para publicacao de Generic Packages!"
+            exit 1
+          fi
+          VERSION=$(head -n 1 VERSION | cut -d'+' -f1 | tr -d ' \r\n')
+          TARGETS=(
+            "x86_64-unknown-linux-musl:libjoaju_pdf-x86_64-linux.a"
+            "aarch64-unknown-linux-musl:libjoaju_pdf-aarch64-linux.a"
+            "x86_64-pc-windows-gnu:libjoaju_pdf-x86_64-windows.a"
+          )
+
+          for ENTRY in "${TARGETS[@]}"; do
+            IFS=":" read -r TARGET DEST_NAME <<< "$ENTRY"
+            echo "★ Compilando staticlib para $TARGET..."
+            cargo zigbuild --release --target "$TARGET" || cargo build --release --target "$TARGET"
+
+            SRC_PATH="target/${TARGET}/release/libjoaju_pdf.a"
+            if [ -f "$SRC_PATH" ]; then
+              echo "-> Enviando $DEST_NAME para Generic Packages ($VERSION)..."
+              curl -s -f --http1.1 --retry 3 -X PUT \
+                -H "Authorization: token $TOKEN" \
+                -T "$SRC_PATH" \
+                "https://gambi.2lp.in/api/packages/lumen/generic/joaju-pdf-static/${VERSION}/${DEST_NAME}"
+              echo "✔ $DEST_NAME publicado com sucesso."
+            else
+              echo "::error::Arquivo $SRC_PATH nao encontrado para publicacao!"
+              exit 1
+            fi
+          done

@@ -1,0 +1,43 @@
+[package]
+name = "joaju-pdf"
+version = "0.1.0"
+edition = "2021"
+description = "High-performance Typst to PDF compilation engine and static library in Rust"
+license = "Apache-2.0"
+repository = "https://gambi.2lp.in/lumen/joaju-pdf"
+homepage = "https://gambi.2lp.in/lumen/joaju-pdf"
+documentation = "https://docs.rs/joaju-pdf"
+readme = "README.md"
+keywords = ["typst", "pdf", "compiler", "typesetting", "staticlib"]
+categories = ["compilers", "text-processing", "rendering"]
+authors = ["Lumen Pink <hi@lumen.pink>"]
+
+[lib]
+name = "joaju_pdf"
+path = "src/lib.rs"
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "joaju-pdf"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[dependencies]
+typst-as-lib = { version = "0.17", features = ["typst-kit-fonts", "typst-kit-embed-fonts"] }
+typst-pdf = "0.15"
+typst-layout = "0.15"
+thiserror = "2.0"
+clap = { version = "4.5", features = ["derive"], optional = true }
+
+[dev-dependencies]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
