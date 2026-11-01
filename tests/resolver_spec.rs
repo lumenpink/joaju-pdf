@@ -22,3 +22,12 @@ fn test_empty_asset_compilation() {
     let result = compile_typst_to_pdf(main);
     assert!(result.is_ok());
 }
+
+#[test]
+fn test_non_utf8_typ_asset_is_ignored() {
+    let main = "= Valid Typst";
+    let invalid_bytes = vec![0xFF, 0xFE, 0xFD];
+    let assets = vec![("invalid.typ", invalid_bytes.as_slice())];
+    let result = compile_typst_to_pdf_with_assets(main, assets);
+    assert!(result.is_ok());
+}
