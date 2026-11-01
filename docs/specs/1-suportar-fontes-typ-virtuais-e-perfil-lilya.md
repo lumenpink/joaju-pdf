@@ -14,3 +14,8 @@ Adicionalmente, alinha-se a especificação GOST com o perfil `lilya` e workflow
 - Testes unitários/integração validando compilação de documento typst com template importado.
 - `cargo fmt --check` e `cargo clippy --all-targets -- -D warnings` sem avisos ou erros.
 - `cccp check --strict` aprovado com 100%.
+
+
+## 4. Conclusão da Fase 9
+- Suporte a `.typ` virtuais validado via `tests/resolver_spec.rs`.
+- Perfil Lilya sincronizado e auditado com 100% no `cccp check --strict`.
