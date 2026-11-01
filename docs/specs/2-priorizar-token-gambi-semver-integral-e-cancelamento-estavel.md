@@ -21,9 +21,9 @@ Além disso, a esteira CI do `joaju-pdf` precisa:
 - [x] Fase 1 (Ticket): #2 criado
 - [x] Fase 2 (Branch): `fix/2-priorizar-token-gambi-semver-integral-e-cancelamento-estavel` ativada
 - [x] Fase 3 (Spec): Especificação técnica elaborada
-- [ ] Fase 4 (Red Test): Teste automatizado falho para as novas exigências do workflow
-- [ ] Fase 5 (Green Implement): Atualização de `.forgejo/workflows/ci.yml`
-- [ ] Fase 6 (Refactor): Limpeza e clippy zero warnings
-- [ ] Fase 7 (Mutation/Adversarial): Testes mutantes de sensibilidade
-- [ ] Fase 8 (Quality Gate): Auditoria `cccp check --strict`, `cargo fmt --check` e `cargo clippy`
-- [ ] Fase 9 (Finish): Encerramento com `cccp close` e merge via `cccp merge`
+- [x] Fase 4 (Red Test): Teste automatizado falho para as novas exigências do workflow
+- [x] Fase 5 (Green Implement): Atualização de `.forgejo/workflows/ci.yml`
+- [x] Fase 6 (Refactor): Limpeza e clippy zero warnings
+- [x] Fase 7 (Mutation/Adversarial): Testes mutantes de sensibilidade
+- [x] Fase 8 (Quality Gate): Auditoria `cccp check --strict`, `cargo fmt --check` e `cargo clippy`
+- [x] Fase 9 (Finish): Encerramento com `cccp close` e merge via `cccp merge`
