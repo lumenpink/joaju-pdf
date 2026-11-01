@@ -15,6 +15,7 @@ pub fn compile_typst_to_pdf(typst_code: &str) -> Result<Vec<u8>, String> {
 }
 
 /// Compiles Typst source string with virtual assets (images, fonts, templates) to PDF bytes.
+/// Automatically detects and registers `.typ` assets as virtual sources for `#import` and `#include`.
 pub fn compile_typst_to_pdf_with_assets(
     typst_code: &str,
     assets: Vec<(&str, &[u8])>,
