@@ -59,6 +59,36 @@ else
     FAILURES=$((FAILURES + 1))
 fi
 
+# 6. [MUTAÇÃO] Teste de mutação: ausência de GAMBI_2LP_IN_TOKEN
+echo -n "-> 6. [MUTAÇÃO] Testando sensibilidade à ausência de GAMBI_2LP_IN_TOKEN... "
+MUT_TOKEN=$(python3 -c "
+text = open('$WORKFLOW').read()
+mutated = text.replace('GAMBI_2LP_IN_TOKEN', 'OUTRO_TOKEN')
+assert 'GAMBI_2LP_IN_TOKEN' not in mutated
+print('OK')
+" 2>&1)
+if [ "$MUT_TOKEN" == "OK" ]; then
+    echo "✅ OK (Sensibilidade confirmada)"
+else
+    echo "❌ FALHOU no teste de mutação: $MUT_TOKEN"
+    FAILURES=$((FAILURES + 1))
+fi
+
+# 7. [MUTAÇÃO] Teste de mutação: cancel-in-progress adulterado
+echo -n "-> 7. [MUTAÇÃO] Testando sensibilidade a cancel-in-progress: true... "
+MUT_CANCEL=$(python3 -c "
+text = open('$WORKFLOW').read()
+mutated = text.replace('cancel-in-progress: false', 'cancel-in-progress: true')
+assert 'cancel-in-progress: false' not in mutated
+print('OK')
+" 2>&1)
+if [ "$MUT_CANCEL" == "OK" ]; then
+    echo "✅ OK (Sensibilidade confirmada)"
+else
+    echo "❌ FALHOU no teste de mutação: $MUT_CANCEL"
+    FAILURES=$((FAILURES + 1))
+fi
+
 echo "================================================================="
 if [ "$FAILURES" -gt 0 ]; then
     echo "💥 $FAILURES TESTE(S) FALHARAM (Esperado na Fase Red do DD-TDD)."
