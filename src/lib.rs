@@ -34,16 +34,17 @@ pub fn compile_typst_with_resolvers(
         sources.push((name, content));
     }
 
-    let mut asset_typ_sources = Vec::new();
+    // Register virtual .typ assets as additional sources
+    let mut typ_source_strings = Vec::new();
     for &(name, bytes) in binary_assets {
         if name.ends_with(".typ") {
-            if let Ok(s) = std::str::from_utf8(bytes) {
-                asset_typ_sources.push((name, s));
+            if let Ok(content_str) = std::str::from_utf8(bytes) {
+                typ_source_strings.push((name, content_str));
             }
         }
     }
-    for (name, s) in &asset_typ_sources {
-        sources.push((*name, *s));
+    for (name, content_str) in &typ_source_strings {
+        sources.push((*name, *content_str));
     }
 
     let mut assets = vec![];
