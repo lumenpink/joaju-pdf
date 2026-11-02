@@ -7,4 +7,8 @@ fn test_ci_workflow_contains_latest_upload() {
         ci_yaml.contains("generic/joaju-pdf-static/latest/${DEST_NAME}"),
         "CI workflow must publish staticlibs under latest alias"
     );
+    assert!(
+        ci_yaml.contains("http://127.0.0.1:4040/api/cascade/dispatch"),
+        "CI workflow must notify Kombinat cascade daemon on release"
+    );
 }
