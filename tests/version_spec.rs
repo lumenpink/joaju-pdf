@@ -2,7 +2,10 @@ use std::ffi::CStr;
 
 #[test]
 fn test_rust_version_constant() {
-    assert!(!joaju_pdf::VERSION.is_empty(), "VERSION const cannot be empty");
+    assert!(
+        !joaju_pdf::VERSION.is_empty(),
+        "VERSION const cannot be empty"
+    );
     assert!(
         joaju_pdf::VERSION.starts_with("0.") || joaju_pdf::VERSION.starts_with("1."),
         "VERSION should start with SemVer major digit"
