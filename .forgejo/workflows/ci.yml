@@ -135,3 +135,13 @@ jobs:
               exit 1
             fi
           done
+
+      - name: "Notify Kombinat Daemon of Release Cascade"
+        run: |
+          VERSION=$(head -n 1 VERSION | cut -d'+' -f1 | tr -d ' \r\n')
+          echo "★ Notificando Kombinat da publicação de joaju-pdf@${VERSION}..."
+          curl -s -X POST http://127.0.0.1:4040/api/cascade/dispatch \
+            -H "Content-Type: application/json" \
+            -d "{\"package\": \"joaju-pdf\", \"version\": \"${VERSION}\"}" || {
+            echo "::warning::Falha ao contatar Kombinat daemon em 127.0.0.1:4040. Continuando sem abortar CI."
+          }
