@@ -5,6 +5,9 @@
 
 use typst_as_lib::TypstEngine;
 
+/// Canonical SemVer version of the crate.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub mod ffi;
 
 pub use ffi::*;
