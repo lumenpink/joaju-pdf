@@ -8,6 +8,9 @@ Para manter o grafo de dependências do ecossistema `joaju` atualizado de forma 
 - Validar via teste de integração `tests/ci_workflow_spec.rs` que o workflow contém o endpoint `http://127.0.0.1:4040/api/cascade/dispatch`.
 
 ## 3. Plano de Testes (DD-TDD)
-- Fase 4 (Red Test): Adicionar asserção em `tests/ci_workflow_spec.rs` verificando presença do endpoint do Kombinat.
-- Fase 5 (Green Implement): Atualizar `.forgejo/workflows/ci.yml`.
-- Fase 8: Testes verdes, clippy limpo, `cccp check --strict`.
+- Fase 4 (Red Test): Adicionada asserção em `tests/ci_workflow_spec.rs` verificando presença do endpoint do Kombinat.
+- Fase 5 (Green Implement): Atualizado `.forgejo/workflows/ci.yml` com chamada ao Kombinat.
+- Fase 8: Testes verdes, clippy limpo, `cccp check --strict` com 100% de conformidade.
+
+## 4. Status do Ciclo DD-TDD
+- **Status:** Concluído com sucesso (Fases 1 a 9).
