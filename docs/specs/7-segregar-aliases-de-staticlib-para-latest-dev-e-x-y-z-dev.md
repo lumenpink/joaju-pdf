@@ -44,3 +44,4 @@ Releases estáveis (geradas a partir de tags `refs/tags/v*`) utilizam exclusivam
 - Fase 5 (Green Implement): Workflow `.forgejo/workflows/ci.yml` atualizado para segregar `latest-dev` e `${BASE_VERSION}-dev`.
 - Fase 6 (Refactor): Código formatado com `cargo fmt` e auditado com `cargo clippy --all-targets -- -D warnings` com zero advertências.
 - Fase 7 (Mutation Test): Validada sensibilidade a mutações que removam os novos aliases segregados.
+- Fase 8 (Quality Gate): Testes executados com 100% de conformidade com as diretivas GOST.
