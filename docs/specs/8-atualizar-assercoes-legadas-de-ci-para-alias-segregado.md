@@ -22,3 +22,9 @@ O teste legado `tests/ci_workflow_spec.rs`, criado anteriormente sob a premissa 
 - **Fase 7 (Mutation Test)**: Verificação de mutação para garantir que alterações incorretas no workflow quebrem os testes.
 - **Fase 8 (Quality Gate)**: `cargo fmt`, `cargo clippy`, testes direcionados e `cccp check --strict`.
 - **Fase 9 (Finish & Close)**: Fechamento formal do ticket #8, merge na `main` e push.
+
+## 4. Relatório de Refatoração (Fase 6)
+O arquivo `tests/ci_workflow_spec.rs` foi estruturado de forma modular em duas funções de teste independentes:
+- `test_ci_workflow_contains_segregated_primary_alias_upload`: focado no contrato de upload, deleção idempotente, fallback de Kombinat e terminologia.
+- `test_ci_workflow_segregates_channels_and_aliases`: focado estritamente na resolução das variáveis `PRIMARY_ALIAS` e `NAMED_ALIAS` por canal (`nightly` vs `stable`).
+Nenhuma duplicação identificada.
