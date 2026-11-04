@@ -35,3 +35,9 @@ Mutações avaliadas:
 2. Remover o passo de `DELETE` idempotente prévio: detectada e eliminada por `test_ci_workflow_contains_segregated_primary_alias_upload`.
 3. Reintroduzir upload sob caminho fixo `latest`: detectada e eliminada pela negação `!ci_yaml.contains(".../latest/...")`.
 Score de mutação: 100% dos mutantes de regressão eliminados.
+
+## 6. Portão de Qualidade (Fase 8)
+- `cargo fmt --check`: aprovado sem discrepâncias.
+- `cargo clippy --all-targets -- -D warnings`: 0 alertas.
+- `cargo test --test ci_workflow_spec` e `cargo test --test ci_aliases_spec`: 100% aprovados.
+- `cccp check --strict`: 100% de conformidade com normas GOST 2.0.0.
