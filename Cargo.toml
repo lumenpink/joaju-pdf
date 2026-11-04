@@ -1,6 +1,6 @@
 [package]
 name = "joaju-pdf"
-version = "0.1.0-dev.33+20261104.ed38ae1"
+version = "0.1.0-dev.34+20261104.14e894a"
 edition = "2021"
 description = "High-performance Typst to PDF compilation engine and static library in Rust"
 license = "Apache-2.0"
