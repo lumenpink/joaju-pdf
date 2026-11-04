@@ -28,3 +28,10 @@ O arquivo `tests/ci_workflow_spec.rs` foi estruturado de forma modular em duas f
 - `test_ci_workflow_contains_segregated_primary_alias_upload`: focado no contrato de upload, deleção idempotente, fallback de Kombinat e terminologia.
 - `test_ci_workflow_segregates_channels_and_aliases`: focado estritamente na resolução das variáveis `PRIMARY_ALIAS` e `NAMED_ALIAS` por canal (`nightly` vs `stable`).
 Nenhuma duplicação identificada.
+
+## 5. Análise de Mutação (Fase 7)
+Mutações avaliadas:
+1. Reverter `PRIMARY_ALIAS="latest-dev"` para `latest`: detectada e eliminada por `test_ci_workflow_segregates_channels_and_aliases`.
+2. Remover o passo de `DELETE` idempotente prévio: detectada e eliminada por `test_ci_workflow_contains_segregated_primary_alias_upload`.
+3. Reintroduzir upload sob caminho fixo `latest`: detectada e eliminada pela negação `!ci_yaml.contains(".../latest/...")`.
+Score de mutação: 100% dos mutantes de regressão eliminados.
