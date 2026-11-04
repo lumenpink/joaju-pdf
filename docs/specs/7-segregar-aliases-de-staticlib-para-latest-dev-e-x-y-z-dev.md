@@ -45,3 +45,4 @@ Releases estáveis (geradas a partir de tags `refs/tags/v*`) utilizam exclusivam
 - Fase 6 (Refactor): Código formatado com `cargo fmt` e auditado com `cargo clippy --all-targets -- -D warnings` com zero advertências.
 - Fase 7 (Mutation Test): Validada sensibilidade a mutações que removam os novos aliases segregados.
 - Fase 8 (Quality Gate): Testes executados com 100% de conformidade com as diretivas GOST.
+- Fase 9 (Finish & Close): Ciclo concluído com sucesso, segregando aliases latest-dev e 0.1.0-dev.
