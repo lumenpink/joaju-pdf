@@ -1,0 +1,24 @@
+# Especificação: Atualização de Asserções Legadas de CI para Alias Segregado
+
+## 1. Contexto e Motivação
+Com a implementação do Ticket #7 em `joaju-pdf`, o fluxo de CI (`.forgejo/workflows/ci.yml`) foi atualizado para publicar pacotes genéricos sob canais de lançamento segregados:
+- Builds de desenvolvimento (branch `main` / pré-release): publicam sob `${PRIMARY_ALIAS}` (`latest-dev`) e `${NAMED_ALIAS}` (`0.1.0-dev`).
+- Lançamentos estáveis (tags `v*`): publicam sob `${PRIMARY_ALIAS}` (`latest`) e `${NAMED_ALIAS}` (`0.1.0`).
+
+O teste legado `tests/ci_workflow_spec.rs`, criado anteriormente sob a premissa de um alias fixo `latest`, falhou na esteira de CI ao buscar a string literal `generic/joaju-pdf-static/latest/${DEST_NAME}`.
+
+## 2. Requisitos Técnicos
+1. Atualizar `tests/ci_workflow_spec.rs` para verificar:
+   - Presença da publicação sob `${PRIMARY_ALIAS}/${DEST_NAME}`.
+   - Presença do DELETE prévio sob `${PRIMARY_ALIAS}/${DEST_NAME}`.
+   - Definição condicional de `PRIMARY_ALIAS="latest"` para o canal estável e `PRIMARY_ALIAS="latest-dev"` para o canal de desenvolvimento.
+2. Manter as verificações de integração Kombinat, ausência de termos imperialistas e integridade dos nomes dos jobs.
+3. Garantir 100% de cobertura e aprovação em todos os testes locais e no CI.
+
+## 3. Plano DD-TDD
+- **Fase 4 (Red Test)**: Manter/ajustar teste demonstrando o estado esperado de falha/sucesso.
+- **Fase 5 (Green Implement)**: Adequar as asserções em `tests/ci_workflow_spec.rs`.
+- **Fase 6 (Refactor)**: Limpeza e unificação se necessário.
+- **Fase 7 (Mutation Test)**: Verificação de mutação para garantir que alterações incorretas no workflow quebrem os testes.
+- **Fase 8 (Quality Gate)**: `cargo fmt`, `cargo clippy`, testes direcionados e `cccp check --strict`.
+- **Fase 9 (Finish & Close)**: Fechamento formal do ticket #8, merge na `main` e push.
