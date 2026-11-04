@@ -27,4 +27,8 @@ fn test_ci_workflow_contains_latest_upload() {
         !ci_yaml.contains("Sovereign"),
         "CI workflow must purge imperialist terminology"
     );
+    assert!(
+        ci_yaml.contains("Publish Crate & Staticlib Generic Package"),
+        "CI workflow job name must be consistent"
+    );
 }
