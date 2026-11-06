@@ -76,4 +76,3 @@ fn test_ci_workflow_rejects_unrestricted_build() {
         "CI workflow must not execute unrestricted zigbuild without --lib and --no-default-features"
     );
 }
-
