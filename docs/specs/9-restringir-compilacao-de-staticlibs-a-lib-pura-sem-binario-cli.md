@@ -37,4 +37,15 @@ Mutações avaliadas:
 3. Reversão completa para invocação ampla de compilação: detectada e eliminada pela asserção estrita do teste.
 Score de mutação: 100% dos mutantes de regressão eliminados.
 
+## 6. Portão de Qualidade (Fase 8)
+- `cargo fmt --check`: 100% aprovado.
+- `cargo clippy --all-targets -- -D warnings`: 0 alertas.
+- `cargo test --test ci_workflow_spec` e `cargo test --test ci_aliases_spec`: 100% aprovados.
+- `cccp check --strict`: conformidade com normas GOST 2.0.0.
+
+## 7. Laudo de Fechamento (Fase 9)
+O ciclo DD-TDD do Ticket #9 foi concluído com sucesso.
+A compilação de staticlibs no pipeline de CI agora restringe-se estritamente à library pura (`--lib --no-default-features`), reduzindo o tempo de compilação e respeitando com folga o teto de 40 minutos do runner.
+
+
 
