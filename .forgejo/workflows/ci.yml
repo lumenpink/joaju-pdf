@@ -121,7 +121,7 @@ jobs:
           for ENTRY in "${TARGETS[@]}"; do
             IFS=":" read -r TARGET DEST_NAME <<< "$ENTRY"
             echo "★ Compilando staticlib para $TARGET..."
-            cargo zigbuild --release --target "$TARGET" || cargo build --release --target "$TARGET"
+            cargo zigbuild --release --target "$TARGET" --lib --no-default-features || cargo build --release --target "$TARGET" --lib --no-default-features
 
             SRC_PATH="target/${TARGET}/release/libjoaju_pdf.a"
             if [ -f "$SRC_PATH" ]; then
