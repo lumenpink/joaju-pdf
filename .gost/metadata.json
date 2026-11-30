@@ -1,0 +1,14 @@
+{
+  "abstract": "Projeto joaju-pdf governado conforme a norma técnica GOST.",
+  "schema_version": 1,
+  "site_type": "library",
+  "slug": "joaju-pdf",
+  "summary": "Módulo joaju-pdf do ecossistema Joaju",
+  "tagline": "Repositório joaju-pdf",
+  "tags": [
+    "gost",
+    "rust",
+    "joaju"
+  ],
+  "title": "joaju-pdf"
+}
